@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -72,15 +73,105 @@ font-size:18px;
 <input type="number" id="extra100" value="0">
 
 <button onclick="guardar()">Guardar Horas</button>
-
+<button onclick="descargarPDF()">Descargar PDF</button>
 </div>
 
 <div class="card summary">
 <p id="totalNormal">Horas normales: 0</p>
 <p id="total50">Horas al 50%: 0</p>
 <p id="total100">Horas al 100%: 0</p>
+<button onclick="descargarPDF()">Descargar PDF</button>
 </div>
+function descargarPDF(){
 
+let contenido = "CONTROL DE HORAS\n\n";
+
+let totalN = 0;
+let total50 = 0;
+let total100 = 0;
+
+for(let fecha in datos){
+
+contenido +=
+fecha +
+" | Normales: " + datos[fecha].normal +
+" | 50%: " + datos[fecha].extra50 +
+" | 100%: " + datos[fecha].extra100 +
+"\n";
+
+totalN += datos[fecha].normal;
+total50 += datos[fecha].extra50;
+total100 += datos[fecha].extra100;
+
+}
+
+contenido += "\n";
+contenido += "TOTAL NORMALES: " + totalN + "\n";
+contenido += "TOTAL 50%: " + total50 + "\n";
+contenido += "TOTAL 100%: " + total100 + "\n";
+
+let blob = new Blob([contenido], {type:"text/plain"});
+
+let a = document.createElement("a");
+
+a.href = URL.createObjectURL(blob);
+
+a.download = "horas_trabajo.txt";
+
+a.click();
+
+}
+async function descargarPDF(){
+
+const { jsPDF } = window.jspdf;
+
+const doc = new jsPDF();
+
+doc.setFontSize(18);
+doc.text("CONTROL DE HORAS", 20, 20);
+
+let y = 40;
+
+let totalN = 0;
+let total50 = 0;
+let total100 = 0;
+
+for(let fecha in datos){
+
+let texto =
+fecha +
+" | N: " + datos[fecha].normal +
+" | 50: " + datos[fecha].extra50 +
+" | 100: " + datos[fecha].extra100;
+
+doc.text(texto, 10, y);
+
+y += 10;
+
+totalN += datos[fecha].normal;
+total50 += datos[fecha].extra50;
+total100 += datos[fecha].extra100;
+
+if(y > 270){
+doc.addPage();
+y = 20;
+}
+
+}
+
+y += 10;
+
+doc.text("TOTAL NORMALES: " + totalN, 10, y);
+y += 10;
+
+doc.text("TOTAL 50%: " + total50, 10, y);
+y += 10;
+
+doc.text("TOTAL 100%: " + total100, 10, y);
+
+doc.save("control_horas.pdf");
+
+} 
 <script>
 
 let datos = JSON.parse(localStorage.getItem("horas")) || {};
