@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Horas</title>
+
+<style>
+body{
+font-family:Arial;
+background:#07132A;
+color:white;
+padding:20px;
+}
+
+h1{
+text-align:center;
+}
+
+.card{
+background:#102040;
+padding:15px;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:12px;
+margin-top:15px;
+background:#2D7EFF;
+color:white;
+border:none;
+border-radius:10px;
+font-size:16px;
+font-weight:bold;
+}
+
+.summary{
+margin-top:20px;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Control de Horas</h1>
+
+<div class="card">
+
+<label>Fecha</label>
+<input type="date" id="fecha">
+
+<label>Horas normales</label>
+<input type="number" id="normal" value="0">
+
+<label>Horas al 50%</label>
+<input type="number" id="extra50" value="0">
+
+<label>Horas al 100%</label>
+<input type="number" id="extra100" value="0">
+
+<button onclick="guardar()">Guardar Horas</button>
+
+</div>
+
+<div class="card summary">
+<p id="totalNormal">Horas normales: 0</p>
+<p id="total50">Horas al 50%: 0</p>
+<p id="total100">Horas al 100%: 0</p>
+</div>
+
+<script>
+
+let datos = JSON.parse(localStorage.getItem("horas")) || {};
+
+function guardar(){
+
+let fecha = document.getElementById("fecha").value;
+
+let hoy = new Date().toISOString().split("T")[0];
+
+if(fecha > hoy){
+alert("No puedes cargar fechas futuras");
+return;
+}
+
+let normal = Number(document.getElementById("normal").value);
+let extra50 = Number(document.getElementById("extra50").value);
+let extra100 = Number(document.getElementById("extra100").value);
+
+if(normal === 0 && extra50 === 0 && extra100 === 0){
+delete datos[fecha];
+}else{
+datos[fecha] = {
+normal,
+extra50,
+extra100
+};
+}
+
+localStorage.setItem("horas", JSON.stringify(datos));
+
+actualizarResumen();
+
+alert("Horas guardadas");
+}
+
+function actualizarResumen(){
+
+let totalN = 0;
+let total50 = 0;
+let total100 = 0;
+
+let fechaActual = new Date();
+let mes = fechaActual.getMonth();
+let año = fechaActual.getFullYear();
+
+for(let fecha in datos){
+
+let d = new Date(fecha);
+
+if(d.getMonth() === mes && d.getFullYear() === año){
+
+totalN += datos[fecha].normal;
+total50 += datos[fecha].extra50;
+total100 += datos[fecha].extra100;
+
+}
+
+}
+
+document.getElementById("totalNormal").innerText =
+"Horas normales: " + totalN;
+
+document.getElementById("total50").innerText =
+"Horas al 50%: " + total50;
+
+document.getElementById("total100").innerText =
+"Horas al 100%: " + total100;
+
+}
+
+actualizarResumen();
+
+</script>
+
+</body>
+</html>
